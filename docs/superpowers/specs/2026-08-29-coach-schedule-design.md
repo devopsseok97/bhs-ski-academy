@@ -32,6 +32,23 @@
 - 셀 편집 실시간 협업 (초기에는 5초 폴링)
 - 캘린더 익스포트(ics)
 
+## 운영 시즌
+
+스키장 시즌에 맞춰 **매년 12월 1일 ~ 3월 10일**을 기본 활동 기간으로 본다.
+이 창을 코드에 상수로 두고 다음처럼 활용한다.
+
+- 사이트 진입 시 오늘이 시즌 안이면 → **이번 주** 그리드
+- 오늘이 시즌 시작 전이면 → **다가오는 시즌의 첫 주**로 이동
+- 오늘이 시즌 종료 후면 → **지난 시즌 마지막 주**로 이동 (읽기 위주)
+- 헤더에 현재 시즌 표기: 예 "2026–2027 시즌" (12월 기준으로 두 해 표기)
+- 편집 하드 락은 두지 않는다. 시즌 밖에서도 코치·관리자가 예외적으로 열어
+  기록·조율할 수 있어야 함. 다만 시즌 밖 주는 헤더에 "시즌 외" 배지를 옅게
+  표시해 실수로 편집하는 걸 시각적으로 알림.
+
+시즌 범위는 마스터 관리자 화면에서 향후 조정 가능하도록 `Setting` 테이블에
+`season_start`, `season_end`로 저장한다 (초기값 = 12-01 / 03-10). 관리자 화면에
+연도 무관 MM-DD 두 값만 편집.
+
 ## 정체성
 
 - 사이트 이름: **BHS 코치 스케줄**
@@ -89,6 +106,8 @@
 - 팀 PW, 관리자 PW 모두 bcrypt 해시로 `Setting` 테이블에 저장
 - 초기 시딩 스크립트가 환경 변수 `INITIAL_TEAM_PW`, `INITIAL_ADMIN_PW`를 읽어
   최초 1회 삽입. 이후에는 관리자 화면에서 변경
+- 시즌 범위(`season_start`, `season_end`)도 같은 시딩 스크립트에서 기본값
+  `"12-01"`, `"03-10"`으로 삽입
 
 ## 데이터 모델 (Prisma)
 
@@ -133,7 +152,7 @@ model AuditLog {
 }
 
 model Setting {
-  key   String @id  // "team_password_hash" | "admin_password_hash"
+  key   String @id  // "team_password_hash" | "admin_password_hash" | "season_start" | "season_end"
   value String
 }
 ```
@@ -167,6 +186,8 @@ model Setting {
   로그·과거 슬롯 보존)
 - `GET    /api/admin/audit?limit=200`
 - `PATCH  /api/admin/password` — body: `{ scope: "team" | "admin", newPassword }`
+- `GET    /api/admin/season` / `PATCH /api/admin/season` — body:
+  `{ start: "MM-DD", end: "MM-DD" }`
 
 ## 화면
 
@@ -194,9 +215,10 @@ model Setting {
 
 **/admin (마스터 관리자)**
 - 관리자 PW 미인증이면 로그인 카드 렌더
-- 인증 후 좌측 사이드 메뉴 3개: 코치 명단 / 패스워드 / 감사 로그
+- 인증 후 좌측 사이드 메뉴 4개: 코치 명단 / 패스워드 / 시즌 / 감사 로그
 - 코치 명단: 순서 조정(위/아래 버튼), 이름 변경, 비활성화(삭제 확인 모달)
 - 패스워드: 팀 PW / 관리자 PW 각각 변경 폼
+- 시즌: 시작(MM-DD)·종료(MM-DD) 두 필드 편집 폼
 - 감사 로그: 최근 200건 테이블 (시각, 대상 코치, 슬롯, 액션, 편집자)
 
 **공통**
