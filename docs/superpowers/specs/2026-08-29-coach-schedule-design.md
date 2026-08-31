@@ -251,10 +251,58 @@ model Setting {
 5. `/coach` 그리드 UI + 인라인 편집 + 폴링
 6. `/admin` (코치 CRUD, 패스워드 변경, 감사 로그)
 7. 반응형 다듬기, 빈/오류 상태, 접근성 점검
-8. Vercel 배포
+8. railway 배포
 
 각 마일스톤은 구현 계획서(다음 단계)에서 태스크로 세분화한다.
 
 ## 열린 결정
 
 없음. 위 스코프로 진행한다. 시즌 운영 후 추가 요구가 나오면 별도 스펙으로.
+
+---
+
+## 부록 A: 스펙 이후 추가된 도메인 (2026-08-30 이후)
+
+초기 스펙 완성·배포 이후 워크샵 준비 과정에서 아래 기능들이 코드에
+추가되었다. 정식 브레인스토밍 없이 즉석 확장된 것이라 스펙 본문의
+스코프("포함/제외")와 겹치는 부분이 있으니 참고용으로만 기록한다.
+정식 개편이 필요하면 별도 스펙을 새로 쓴다.
+
+**Prisma 모델 추가**
+- `Coach.pinHash String?` — 코치 개인 PIN(bcrypt 해시)
+- `Booking` — 코치×슬롯×요일 기준 반복 수강생 예약
+  ```
+  id, coachId, slot, weekday (0-6), startDate (YYYY-MM-DD),
+  sessions (기본 8), memberName, memo, skippedDates String[],
+  createdBy, createdAt
+  ```
+
+**API 추가**
+- `POST /api/auth/coach` — 코치 본인 확인용 PIN 인증
+- `GET  /api/auth/coach/status`
+- `POST/DELETE /api/admin/coaches/[id]/reset-pin` — 관리자가 PIN 리셋
+- `GET/POST /api/members` — 수강생 목록/등록 (Booking 기반)
+- `GET  /api/members/suggest` — 이름 자동완성
+- `GET/PATCH/DELETE /api/bookings/[id]` — 예약 단건 편집
+- `POST /api/bookings/[id]/skip` — 특정 회차 건너뛰기
+- `GET  /api/schedule/month?year=&month=` — 월간 캘린더용 데이터
+
+**화면 추가**
+- `/coach/members` — 코치의 수강생 목록·예약 관리
+- `MonthCalendar.tsx` — 월간 뷰
+
+**PWA**
+- `app/manifest.ts` — `application-name="BHS 코치"`, iOS 홈스크린 대응
+
+**참고 문서**
+- `docs/workshop-2026-09-12.md`, `docs/workshop-2026-09-12-quickref.md`
+  (bhs-coach-schedule 리포 내부)
+
+## 부록 B: 실제 배포 형태
+
+- **플랫폼: Railway** (스펙 본문은 Vercel 가안이었으나 실제는 Railway로
+  결정됨)
+- 라이브: https://bhs-coach-schedule-production.up.railway.app
+- 부팅 시 `npm start`가 `prisma db push && npm run seed && next start`를
+  순차 실행. `--accept-data-loss` 없이 돌기 때문에 파괴적 스키마 변경은
+  배포가 실패하고 사람이 개입해야 통과된다.
