@@ -204,7 +204,7 @@ export default function TeacherManager() {
                       aria-expanded={isOpen}
                       className="inline-flex min-h-[44px] items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-bold text-alpine hover:bg-ice"
                     >
-                      일정 {isOpen ? "▾" : "▸"}
+                      일정 보기 {isOpen ? "▾" : "▸"}
                     </button>
                     <button
                       type="button"
