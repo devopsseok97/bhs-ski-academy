@@ -184,6 +184,9 @@ export default function TeacherManager() {
                       목록에서 제외
                     </button>
                   </div>
+                  {isOpen && (
+                    <TeacherSchedulePanel teacherId={teacher.id} teacherName={teacher.name} />
+                  )}
                 </li>
               );
             })}
@@ -211,16 +214,13 @@ export default function TeacherManager() {
                       제외
                     </button>
                   </div>
+                  {isOpen && (
+                    <TeacherSchedulePanel teacherId={teacher.id} teacherName={teacher.name} />
+                  )}
                 </li>
               );
             })}
           </ul>
-          {openScheduleId &&
-            (() => {
-              const t = teachers.find((x) => x.id === openScheduleId);
-              if (!t) return null;
-              return <TeacherSchedulePanel teacherId={t.id} teacherName={t.name} />;
-            })()}
         </>
       )}
 
