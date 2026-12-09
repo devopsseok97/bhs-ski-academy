@@ -4,6 +4,12 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "배호성 스키 아카데미 | 반편성 안내",
   description: "반편성표 확인",
+  applicationName: "배호성 스키 아카데미",
+  appleWebApp: {
+    capable: true,
+    title: "배호성스키",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({
