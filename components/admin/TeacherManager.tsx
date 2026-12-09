@@ -5,6 +5,7 @@ import Modal from "@/components/ui/Modal";
 import Spinner from "@/components/ui/Spinner";
 import StatusPanel from "@/components/ui/StatusPanel";
 import Toast from "@/components/ui/Toast";
+import TeacherSchedulePanel from "@/components/admin/teachers/TeacherSchedulePanel";
 import { requestJson } from "@/lib/http";
 
 type Teacher = { id: string; name: string };
@@ -26,6 +27,10 @@ export default function TeacherManager() {
 
   const [removeTargetId, setRemoveTargetId] = useState<string | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
+  const [openScheduleId, setOpenScheduleId] = useState<string | null>(null);
+
+  const toggleSchedule = (teacherId: string) =>
+    setOpenScheduleId((current) => (current === teacherId ? null : teacherId));
 
   const [feedback, setFeedback] = useState<FeedbackMessage>(null);
 
@@ -157,39 +162,65 @@ export default function TeacherManager() {
               <span>이름</span>
               <span className="text-right">동작</span>
             </li>
-            {teachers.map((teacher) => (
-              <li
-                key={teacher.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3"
-              >
-                <p className="text-[17px] font-bold text-alpine">{teacher.name}</p>
-                <button
-                  type="button"
-                  onClick={() => setRemoveTargetId(teacher.id)}
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-danger/30 bg-surface px-3 py-1 text-sm font-bold text-danger hover:bg-danger/5"
-                >
-                  목록에서 제외
-                </button>
-              </li>
-            ))}
+            {teachers.map((teacher) => {
+              const isOpen = openScheduleId === teacher.id;
+              return (
+                <li key={teacher.id} className="flex flex-col gap-2">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+                    <p className="text-[17px] font-bold text-alpine">{teacher.name}</p>
+                    <button
+                      type="button"
+                      onClick={() => toggleSchedule(teacher.id)}
+                      aria-expanded={isOpen}
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-border bg-surface px-3 py-1 text-sm font-bold text-alpine hover:bg-ice"
+                    >
+                      일정 보기 {isOpen ? "▾" : "▸"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRemoveTargetId(teacher.id)}
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-danger/30 bg-surface px-3 py-1 text-sm font-bold text-danger hover:bg-danger/5"
+                    >
+                      목록에서 제외
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
           <ul className="flex flex-col gap-2 md:hidden">
-            {teachers.map((teacher) => (
-              <li
-                key={teacher.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4"
-              >
-                <p className="text-[17px] font-bold text-alpine">{teacher.name}</p>
-                <button
-                  type="button"
-                  onClick={() => setRemoveTargetId(teacher.id)}
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-danger/30 bg-surface px-3 py-2 text-sm font-bold text-danger hover:bg-danger/5"
-                >
-                  제외
-                </button>
-              </li>
-            ))}
+            {teachers.map((teacher) => {
+              const isOpen = openScheduleId === teacher.id;
+              return (
+                <li key={teacher.id} className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-surface p-4">
+                    <p className="flex-1 text-[17px] font-bold text-alpine">{teacher.name}</p>
+                    <button
+                      type="button"
+                      onClick={() => toggleSchedule(teacher.id)}
+                      aria-expanded={isOpen}
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-bold text-alpine hover:bg-ice"
+                    >
+                      일정 {isOpen ? "▾" : "▸"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRemoveTargetId(teacher.id)}
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-danger/30 bg-surface px-3 py-2 text-sm font-bold text-danger hover:bg-danger/5"
+                    >
+                      제외
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
+          {openScheduleId &&
+            (() => {
+              const t = teachers.find((x) => x.id === openScheduleId);
+              if (!t) return null;
+              return <TeacherSchedulePanel teacherId={t.id} teacherName={t.name} />;
+            })()}
         </>
       )}
 
