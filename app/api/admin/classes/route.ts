@@ -14,7 +14,9 @@ export async function GET(req: Request) {
       orderBy: [{ slot: "asc" }],
       include: {
         teacher: { select: { id: true, name: true } },
-        assignments: { include: { student: { select: { id: true, name: true } } } },
+        assignments: {
+          include: { student: { select: { id: true, name: true, memo: true } } },
+        },
       },
     }),
     studentBalances(),

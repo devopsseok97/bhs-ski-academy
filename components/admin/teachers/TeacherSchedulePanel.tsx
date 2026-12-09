@@ -18,7 +18,7 @@ type TeacherScheduleResponse = {
 
 type ClassAssignment = {
   id: string;
-  student: { id: string; name: string };
+  student: { id: string; name: string; memo?: string };
   balance: number;
 };
 
@@ -332,21 +332,31 @@ export default function TeacherSchedulePanel({
                 <ul className="flex flex-col gap-2">
                   {classDetail.assignments.map((a) => {
                     const low = a.balance <= 0;
+                    const memo = a.student.memo?.trim();
                     return (
                       <li
                         key={a.id}
-                        className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+                        className={`flex flex-col gap-2 rounded-xl border px-4 py-3 ${
                           low ? "border-danger/30 bg-danger/5" : "border-border bg-surface"
                         }`}
                       >
-                        <span className="text-[16px] font-bold text-alpine">{a.student.name}</span>
-                        <span
-                          className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
-                            low ? "bg-danger text-white" : "bg-surface-muted text-summit"
-                          }`}
-                        >
-                          잔여 {a.balance}회
-                        </span>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-[16px] font-bold text-alpine">
+                            {a.student.name}
+                          </span>
+                          <span
+                            className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
+                              low ? "bg-danger text-white" : "bg-surface-muted text-summit"
+                            }`}
+                          >
+                            잔여 {a.balance}회
+                          </span>
+                        </div>
+                        {memo && (
+                          <p className="text-sm leading-5 text-slate">
+                            <span className="font-semibold text-alpine">연락처/메모</span> {memo}
+                          </p>
+                        )}
                       </li>
                     );
                   })}
