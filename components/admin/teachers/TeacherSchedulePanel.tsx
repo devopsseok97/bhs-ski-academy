@@ -128,36 +128,43 @@ export default function TeacherSchedulePanel({
       data-schedule-panel={teacherId}
       className="rounded-2xl border border-border bg-ice/50 p-4 sm:p-5"
     >
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setMonth((m) => shiftMonth(m, -1))}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-alpine hover:bg-ice"
-            aria-label="이전 달"
-          >
-            ◀
-          </button>
-          <span className="min-w-[8ch] text-center text-base font-bold text-alpine">
-            {formatMonth(month)}
-          </span>
-          <button
-            type="button"
-            onClick={() => setMonth((m) => shiftMonth(m, 1))}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-alpine hover:bg-ice"
-            aria-label="다음 달"
-          >
-            ▶
-          </button>
+      <header className="flex flex-col gap-3">
+        <h3
+          data-teacher-name={teacherName}
+          className="text-base font-bold text-alpine"
+        >
+          {teacherName} 선생님 일정
+        </h3>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMonth((m) => shiftMonth(m, -1))}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-alpine hover:bg-ice"
+              aria-label="이전 달"
+            >
+              ◀
+            </button>
+            <span className="min-w-[8ch] text-center text-base font-bold text-alpine">
+              {formatMonth(month)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMonth((m) => shiftMonth(m, 1))}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-alpine hover:bg-ice"
+              aria-label="다음 달"
+            >
+              ▶
+            </button>
+          </div>
+          <p className="text-sm font-semibold text-slate">
+            {data
+              ? `근무 ${data.summary.workingDays}일 · AM ${data.summary.am} · PM ${data.summary.pm}`
+              : isLoading
+                ? "불러오는 중"
+                : " "}
+          </p>
         </div>
-        <p className="text-sm font-semibold text-slate">
-          <span className="sr-only">{teacherName} 선생님 </span>
-          {data
-            ? `근무 ${data.summary.workingDays}일 · AM ${data.summary.am} · PM ${data.summary.pm}`
-            : isLoading
-              ? "불러오는 중"
-              : " "}
-        </p>
       </header>
 
       <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface">

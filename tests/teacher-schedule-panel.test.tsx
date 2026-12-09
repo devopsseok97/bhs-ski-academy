@@ -77,6 +77,27 @@ describe("TeacherSchedulePanel", () => {
     expect(cell10!.textContent).not.toContain("PM");
   });
 
+  it("renders the coach name visibly in the panel header", async () => {
+    mockFetchOnce({
+      teacherId: "t1",
+      month: "2026-12",
+      days: [],
+      summary: { workingDays: 0, am: 0, pm: 0 },
+    });
+    await act(async () => {
+      root.render(
+        <TeacherSchedulePanel teacherId="t1" teacherName="김코치" initialMonth="2026-12" />,
+      );
+    });
+    await flush();
+
+    const nameEl = container.querySelector<HTMLElement>('[data-teacher-name="김코치"]');
+    expect(nameEl).not.toBeNull();
+    // Must be visible (not sr-only)
+    expect(nameEl!.className).not.toContain("sr-only");
+    expect(nameEl!.textContent).toContain("김코치");
+  });
+
   it("shows empty-state message when workingDays is 0", async () => {
     mockFetchOnce({
       teacherId: "t1",
